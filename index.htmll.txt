@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffraction Grating Spectrometer 3D | Said Mohamed Said Shalaby</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e1a;--panel:#121730;--line:#2a3158;--brass:#d8c08a;--ink:#e9e6dc;--mute:#8f94b3;--ok:#7fd6a6;--bad:#ef8f8f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+body{display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto 1fr auto;height:100vh}
+header{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 22px;border-bottom:1px solid var(--line);gap:16px;flex-wrap:wrap}
+h1{font:400 30px/1 'Instrument Serif',serif;margin:0;letter-spacing:.2px}
+h1 small{display:block;font:600 12px Manrope;color:var(--mute);margin-top:6px}
+.id{text-align:right;font-size:13px;line-height:1.5}
+.id b{font:400 22px 'Instrument Serif',serif;color:var(--brass)}
+#stage{position:relative;min-height:380px;overflow:hidden}
+#c3{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.tag{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--mute)}
+#eye{position:absolute;right:14px;top:14px;width:230px;border:1px solid var(--brass);border-radius:50%;background:#000;box-shadow:0 0 0 6px #1a1f3d,0 8px 30px #000a}
+.eyl{position:absolute;right:14px;top:252px;width:230px;text-align:center;font-size:12px;color:var(--mute)}
+#wm{position:absolute;left:14px;top:12px;font:400 15px 'Instrument Serif',serif;color:#ffffff40;pointer-events:none}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px 18px}
+h2{font:400 20px 'Instrument Serif',serif;margin:18px 0 8px;color:var(--brass)}
+h2:first-child{margin-top:0}
+label{display:flex;justify-content:space-between;font-size:13px;margin:10px 0 4px;color:var(--mute)}
+label span{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--brass)}
+select,button{font:600 13px Manrope;background:#1b2147;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--brass)}
+button.p{background:var(--brass);color:#1a1608;border-color:var(--brass)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.eq{font:italic 17px 'Instrument Serif',serif;text-align:center;padding:10px;border:1px solid var(--line);border-radius:6px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+footer{grid-column:1/3;border-top:1px solid var(--line);padding:8px 22px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+@media(max-width:860px){body{grid-template-columns:1fr;grid-template-rows:auto 60vh auto auto;height:auto}header,footer{grid-column:1}aside{border-left:0;border-top:1px solid var(--line)}#eye{width:150px}.eyl{top:170px;width:150px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Diffraction Grating Spectrometer<small>Measurement of light wavelength using a diffraction grating · Physics Lab (BSC121)</small></h1>
+  <div class="id"><b>Said Mohamed Said Shalaby</b><br>Student ID 2610110390</div>
+</header>
+
+<div id="stage">
+  <canvas id="c3"></canvas>
+  <div id="wm">Said Mohamed Said Shalaby · 2610110390</div>
+  <canvas id="eye" width="460" height="460"></canvas>
+  <div class="eyl" id="eyl">Telescope eyepiece</div>
+  <div class="tag">Drag to orbit · scroll to zoom</div>
+</div>
+
+<aside>
+  <h2>Setup</h2>
+  <label>Lamp</label>
+  <select id="lamp"><option value="hg">Mercury (Hg)</option><option value="na">Sodium (Na)</option></select>
+  <label>Grating</label>
+  <select id="grat"><option value="300">300 lines/mm</option><option value="600" selected>600 lines/mm</option><option value="1200">1200 lines/mm</option></select>
+
+  <h2>Telescope</h2>
+  <label>Coarse angle <span id="vc"></span></label>
+  <input type="range" id="co" min="-85" max="85" step="0.1" value="0">
+  <label>Fine adjust <span id="vf"></span></label>
+  <input type="range" id="fi" min="-1" max="1" step="0.005" value="0">
+  <label>Reading <span id="rd">0° 00′</span></label>
+  <div class="row"><button id="zero">Centre (m = 0)</button><button id="snap">Snap to nearest line</button></div>
+
+  <h2>Record</h2>
+  <label>Spectral order m</label>
+  <select id="ord"><option>1</option><option>2</option><option>3</option></select>
+  <div class="row"><button class="p" id="rec">Record reading</button><button id="clr">Clear table</button></div>
+  <div class="eq">λ = d sin θ / m</div>
+  <table><thead><tr><th>Line</th><th>θ (°)</th><th>m</th><th>λ (nm)</th><th>Err %</th></tr></thead><tbody id="tb"></tbody></table>
+  <p id="msg" style="font-size:12px;color:var(--mute);margin:8px 0 0">Align a coloured line with the crosshair, then record the angle.</p>
+</aside>
+
+<footer><span>Light enters the collimator, is diffracted by the grating, and is read on the rotating telescope.</span><span>© Said Mohamed Said Shalaby · ID 2610110390</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const LAMPS={
+ hg:[[404.7,'Violet'],[435.8,'Blue'],[491.6,'Cyan'],[546.1,'Green'],[577.0,'Yellow I'],[579.1,'Yellow II']],
+ na:[[568.8,'Yellow-green'],[589.0,'Yellow D2'],[589.6,'Yellow D1']]};
+function rgb(w){let r=0,g=0,b=0;
+ if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}
+ else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else r=1;
+ return new THREE.Color(r,g,b)}
+const $=id=>document.getElementById(id);
+const S={lamp:'hg',N:600,phi:0,rec:[]};
+const d=()=>1e6/S.N; // nm
+const deg=Math.PI/180;
+function lines(){const out=[];for(const [w,n] of LAMPS[S.lamp])for(let m=-3;m<=3;m++){if(!m)continue;const s=m*w/d();if(Math.abs(s)<1)out.push({w,n,m,th:Math.asin(s)/deg})}return out}
+
+/* ---------- 3D ---------- */
+const cv=$('c3'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0b0e1a);sc.fog=new THREE.Fog(0x0b0e1a,16,34);
+const cam=new THREE.PerspectiveCamera(42,1,.1,100);
+let az=-.9,el=.75,rad=15;
+sc.add(new THREE.AmbientLight(0x8890c0,.8));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,10,6);sc.add(dl);
+const brass=new THREE.MeshStandardMaterial({color:0xb89c5c,metalness:.8,roughness:.35});
+const dark=new THREE.MeshStandardMaterial({color:0x1d2140,metalness:.6,roughness:.5});
+const grid=new THREE.GridHelper(40,40,0x2a3158,0x171b34);grid.position.y=-.62;sc.add(grid);
+// base + table
+const base=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.7,.5,64),dark);base.position.y=-.35;sc.add(base);
+const tbl=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,.12,64),brass);sc.add(tbl);
+// degree scale ring
+const ring=new THREE.Mesh(new THREE.RingGeometry(2.45,2.6,128),new THREE.MeshBasicMaterial({color:0xd8c08a,side:2,transparent:true,opacity:.6}));
+ring.rotation.x=-Math.PI/2;ring.position.y=-.09;sc.add(ring);
+for(let a=-180;a<180;a+=5){const L=a%30?0.1:0.22;const g=new THREE.BoxGeometry(.018,.01,L);const t=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd8c08a}));
+ const r=2.7;t.position.set(Math.sin(a*deg)*r,-.09,Math.cos(a*deg)*r);t.rotation.y=a*deg;sc.add(t)}
+// grating plate
+const grating=new THREE.Mesh(new THREE.BoxGeometry(1.5,.9,.05),new THREE.MeshPhysicalMaterial({color:0x9fd8ff,transparent:true,opacity:.35,metalness:.2,roughness:.05}));
+grating.position.y=.55;sc.add(grating);
+const gframe=new THREE.Mesh(new THREE.BoxGeometry(1.6,1,.03),brass);gframe.position.y=.55;gframe.scale.set(1,1,1);sc.add(gframe);gframe.material=new THREE.MeshBasicMaterial({color:0xd8c08a,wireframe:true});
+const post=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.5),brass);post.position.y=.2;sc.add(post);
+// collimator (fixed, at -z)
+function tube(){const g=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,3,32),dark);b.rotation.x=Math.PI/2;g.add(b);
+ const r1=new THREE.Mesh(new THREE.TorusGeometry(.33,.04,12,32),brass);r1.position.z=-1.5;g.add(r1);
+ const r2=r1.clone();r2.position.z=1.5;g.add(r2);
+ const e=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.6,24),brass);e.rotation.x=Math.PI/2;e.position.z=-1.8;g.add(e);
+ const st=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.6),dark);st.position.y=-.8;g.add(st);return g}
+const col=tube();col.position.set(0,.55,-4.2);col.rotation.y=Math.PI;sc.add(col);
+col.children[1].position.z=1.5;
+// telescope arm
+const arm=new THREE.Group();sc.add(arm);
+const tel=tube();tel.position.set(0,.55,4.2);arm.add(tel);
+const bar=new THREE.Mesh(new THREE.BoxGeometry(.1,.06,2.7),brass);bar.position.set(0,-.1,1.35);arm.add(bar);
+const lens=new THREE.PointLight(0xffffff,0,6);arm.add(lens);
+// beams
+const beams=new THREE.Group();sc.add(beams);
+function beam(th,len,color,op,r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.rotation.z=Math.PI/2;m.rotation.y=0;const g=new THREE.Group();m.rotation.set(Math.PI/2,0,0);m.position.z=len/2;g.add(m);g.rotation.y=th*deg;g.position.y=.55;beams.add(g)}
+function build(){beams.clear();beam(0,4.2,0xffffff,.0,0);
+ const inc=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,3.6,8),new THREE.MeshBasicMaterial({color:0xfff2cc,transparent:true,opacity:.85,blending:THREE.AdditiveBlending}));
+ inc.rotation.x=Math.PI/2;inc.position.set(0,.55,-2.1);beams.add(inc);
+ for(const L of LAMPS[S.lamp])beam(0,0,0,0,0);
+ // zero order + diffracted
+ const c0=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,4.2,8),new THREE.MeshBasicMaterial({color:0xfff2cc,transparent:true,opacity:.35,blending:THREE.AdditiveBlending}));
+ c0.rotation.x=Math.PI/2;c0.position.set(0,.55,2.1);beams.add(c0);
+ for(const l of lines())beam(l.th,4.2,rgb(l.w),.8,.022)}
+function size(){const r=cv.parentElement.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+addEventListener('resize',size);
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;az-=(e.clientX-drag[0])*.006;el=Math.max(.15,Math.min(1.5,el+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]});
+cv.addEventListener('wheel',e=>{e.preventDefault();rad=Math.max(7,Math.min(26,rad+e.deltaY*.01))},{passive:false});
+
+/* ---------- eyepiece ---------- */
+const ec=$('eye'),ex=ec.getContext('2d'),SC=260; // px per degree on 460px canvas
+function eyepiece(){const W=460,c=W/2;ex.clearRect(0,0,W,W);ex.save();ex.beginPath();ex.arc(c,c,c-2,0,7);ex.clip();
+ ex.fillStyle='#000';ex.fillRect(0,0,W,W);
+ for(const l of lines()){const x=c+(l.th-S.phi)*SC;if(x<-20||x>W+20)continue;const col=rgb(l.w).getStyle();
+  const g=ex.createLinearGradient(x-14,0,x+14,0);g.addColorStop(0,'transparent');g.addColorStop(.5,col);g.addColorStop(1,'transparent');
+  ex.globalAlpha=.55;ex.fillStyle=g;ex.fillRect(x-14,0,28,W);ex.globalAlpha=1;ex.fillStyle=col;ex.fillRect(x-2,0,4,W)}
+ ex.strokeStyle='#d8c08a';ex.lineWidth=1.5;ex.beginPath();ex.moveTo(c,0);ex.lineTo(c,W);ex.moveTo(0,c);ex.lineTo(W,c);ex.stroke();
+ ex.beginPath();ex.arc(c,c,36,0,7);ex.stroke();
+ ex.fillStyle='#ffffff50';ex.font='italic 22px Instrument Serif';ex.textAlign='center';ex.fillText('S. M. S. Shalaby · 2610110390',c,W-34);ex.restore()}
+
+/* ---------- logic ---------- */
+function upd(){S.phi=+$('co').value+ +$('fi').value;
+ $('vc').textContent=(+$('co').value).toFixed(1)+'°';$('vf').textContent=(+$('fi').value).toFixed(3)+'°';
+ const a=Math.abs(S.phi),D=Math.floor(a),M=Math.round((a-D)*60);$('rd').textContent=(S.phi<0?'−':'')+D+'° '+String(M%60).padStart(2,'0')+'′'}
+function nearest(){let b=null,bd=1e9;for(const l of lines()){const x=Math.abs(l.th-S.phi);if(x<bd){bd=x;b=l}}return [b,bd]}
+$('zero').onclick=()=>{$('co').value=0;$('fi').value=0;upd()};
+$('snap').onclick=()=>{const [b,bd]=nearest();if(!b||bd>6){$('msg').textContent='No line within 6° of the telescope. Rotate it closer to a coloured beam.';return}
+ const c=Math.round(b.th*10)/10;$('co').value=c;$('fi').value=Math.max(-1,Math.min(1,b.th-c));upd()};
+$('rec').onclick=()=>{const m=+$('ord').value,[b,bd]=nearest();
+ if(!b||bd>.35){$('msg').textContent='Centre a line in the crosshair first (within 0.35°), then record.';return}
+ const th=Math.abs(S.phi);if(th<1){$('msg').textContent='The telescope is at the central image. Move it to a coloured line.';return}
+ const lam=d()*Math.sin(th*deg)/m;
+ // identify against known lines of this lamp
+ let k=null,kd=1e9;for(const [w,n] of LAMPS[S.lamp]){const x=Math.abs(w-lam);if(x<kd){kd=x;k=[w,n]}}
+ S.rec.push({n:k[1],th,m,lam,w:k[0],err:(lam-k[0])/k[0]*100});draw();$('msg').textContent='Recorded. Try the other colours and orders.'};
+$('clr').onclick=()=>{S.rec=[];draw()};
+function draw(){$('tb').innerHTML=S.rec.map(r=>`<tr><td><i class="dot" style="background:${rgb(r.w).getStyle()}"></i>${r.n}</td><td>${r.th.toFixed(2)}</td><td>${r.m}</td><td>${r.lam.toFixed(1)}</td><td style="color:${Math.abs(r.err)<1?'var(--ok)':'var(--bad)'}">${r.err.toFixed(2)}</td></tr>`).join('')}
+$('lamp').onchange=e=>{S.lamp=e.target.value;S.rec=[];draw();build();upd()};
+$('grat').onchange=e=>{S.N=+e.target.value;S.rec=[];draw();build();upd()};
+['co','fi'].forEach(i=>$(i).oninput=upd);
+
+function loop(){requestAnimationFrame(loop);
+ arm.rotation.y=S.phi*deg;
+ cam.position.set(Math.sin(az)*Math.cos(el)*rad,Math.sin(el)*rad,Math.cos(az)*Math.cos(el)*rad);cam.lookAt(0,.3,0);
+ R.render(sc,cam);eyepiece()}
+size();build();upd();loop();
+</script>
+</body>
+</html>
